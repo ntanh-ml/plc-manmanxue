@@ -1,0 +1,7 @@
+# 編輯軟體的備份與本機設定 Editor backups and local settings
+*.~*
+*.bak
+*.ini
+__pycache__/
+*.pyc
+.venv/

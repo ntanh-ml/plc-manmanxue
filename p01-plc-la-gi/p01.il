@@ -1,0 +1,5 @@
+LD X0
+INC D0
+LD X1
+INCP D1
+END
