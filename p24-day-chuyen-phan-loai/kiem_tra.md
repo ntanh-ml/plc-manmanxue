@@ -1,8 +1,8 @@
 # EP24 檢查紀錄 Check log
 
-**這是程式邏輯檢查，不是台達模擬器，也不是實機。** 日期：2026-12-22；工具：`kiem_logic_il.py`（自寫的 Python 指令直譯器，直接讀 `p24_sorter01.il`）。結果：46 個檢查步驟全部符合預期。2026-12-23 從這個資料夾重跑一次，結果相同。
+**這是程式邏輯檢查，不是台達模擬器，也不是實機。** 日期：2026-12-22；工具：`kiem_logic_il.py`（為這一集另外寫的 Python 指令直譯器，直接讀 `p24_sorter01.il`）。結果：46 個檢查步驟全部符合預期。2026-12-23 從這個資料夾重跑一次，結果相同。同一天另外測了這 46 步沒有涵蓋的情況，有幾項不符合需要，見[補充測試](#補充測試2026-12-23)。
 
-EN: Logic check only (own Python interpreter reading the 94 IL instructions): 46/46 steps as expected. Not yet run in Delta's simulator or on hardware.
+EN: Logic check only (a small Python interpreter written for this episode, reading the 94 IL instructions): 46/46 steps as expected. Extra tests on 2026-12-23 found problems these 46 steps do not cover; see the last tables. Not yet run in Delta's simulator or on hardware.
 
 ## 編譯
 
@@ -15,7 +15,7 @@ EN: Logic check only (own Python interpreter reading the 94 IL instructions): 46
 
 ## 逐步結果
 
-檢查時直接設定 C243 的數值，不是由 X0 的脈波累加。「ON→OFF」表示接通後放開。
+檢查時直接設定 C243 的數值，不是由 X0 的脈波累加。表裡的「到 A／B 推桿」是指箱子**前緣**到推桿中心線。「ON→OFF」表示接通後放開。
 
 ### 開機與啟動
 
@@ -106,7 +106,21 @@ EN: Logic check only (own Python interpreter reading the 94 IL instructions): 46
 |---|---|
 | 刪掉 `OR< D40 K-16384` | 42/46，跨過 32767 的 4b.2 和後面的 4c 都不符 |
 | 把 A 道的 `SFRDP D100` 改成 `SFRDP D110` | 23/46 |
-| 刪掉 `ANI Y1` | 仍是 46/46：目前的測試分辨不出這一條，它是多加的一層保護 |
+| 刪掉 `ANI Y1` | 仍是 46/46：目前的測試分辨不出這一條。補充測試發現，第二箱在 Y1 還是 ON 時到達的話，有沒有這一條都會漏推 |
+
+## 補充測試（2026-12-23）
+
+用同一個直譯器，測上面 46 步沒有涵蓋的情況。**程式還沒有修改。** 由 AI 助理（Claude）操作。
+
+| 情況 | 操作 | 讀到的值 | 判斷 |
+|---|---|---|---|
+| 滑行時目標到了 | C243 = 1000 放一箱去 A 道；4150 時 M2 ON；C243 = 4300；M2 OFF；M3 ON→OFF，不按 M0 | **Y1 = ON**，M20 = OFF、Y0 = OFF | 不符合需要：復歸就動作 |
+| 推到一半緊急停止 | C243 = 4183、Y1 = ON 時 M2 ON→OFF；M3、M0 | D100 = 0、Y1 = OFF | 這一箱不會再推 |
+| 緊急停止期間箱子進檢測門 | M2 ON 時 X2 變成 ON；復歸、啟動 | D100 = 0、D110 = 0 | 這一箱沒有排進串列 |
+| X3 比 X2 晚一圈 | 高箱，X2 ON 後下一圈 X3 才 ON | D100 = 1、D110 = 0 | 高箱被分到 A 道 |
+| X5 一直 ON | 放一箱去 A 道，C243 = 4182 → 4183 | Y1 沒有 ON，D100 = 0 | 目標已讀出，但沒有推 |
+| 第二箱到達時 Y1 還是 ON | 兩箱目標 4183、4843；C243 = 4850 時 X5 才 ON，維持 4 圈 | D100 = 0，Y1 沒有再 ON | 第二箱漏推 |
+| 串列滿了 | 連續 11 箱去 A 道 | D100 = 9 | 第 10、11 箱沒有記住，也沒有警報 |
 
 ## 還沒檢查的
 

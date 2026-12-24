@@ -16,4 +16,4 @@ EN: Run by the author in the WPLSoft simulator (ES2) on 2026-11-24, as one merge
 | C | 2 | X3 ON 超過 5 秒，再 OFF | S999 ON，X3 OFF 後仍是 ON |
 | C | 3 | X4 ON→OFF | S999 OFF |
 
-分開的三個 `.il` 沒有各自單獨跑過；裡面的指令都包含在合併版裡。X12 → Y11（B 段跳躍後的共用區塊）沒有記錄結果。
+分開的三個 `.il` 沒有各自單獨跑過；裡面的指令都包含在合併版裡。X12 → Y11（B 段跳躍後的共用區塊）沒有記錄結果。A 段沒有測 X0 OFF：照掃描順序推，副程式不再執行，Y0 會停在 ON。

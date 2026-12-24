@@ -5,6 +5,8 @@
 > **狀態：已在 WPLSoft 模擬器上執行**（2026-11-24，[檢查紀錄](kiem_tra.md)）。
 > 模擬／教學示意，非現場案例。
 
+![X1 ON、X2 OFF 時的 WPLSoft 監控畫面](p09_wplsoft_buoc3_cuon_doi.png)
+
 ## 程式做什麼
 
 | 區塊 | 裝置 | 看什麼 |

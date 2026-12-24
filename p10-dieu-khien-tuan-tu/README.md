@@ -5,6 +5,8 @@
 > **狀態：已在 WPLSoft 模擬器上執行**（2026-11-24，三個版本都跑過，[檢查紀錄](kiem_tra.md)）。
 > 模擬／教學示意，非現場案例。
 
+![版本 B 走到 S40 的 WPLSoft 監控畫面](p10_wplsoft_B_S40.png)
+
 ## 程式做什麼
 
 一台推料機依序前進、夾緊、後退，用兩種寫法做同一件事。
@@ -21,7 +23,7 @@
 | B | 步進階梯 `STL`：S0 等待、S20 前進、S30 夾緊、S40 後退。離開 S30 時，用 `OUT` 的 Y1 會變成 OFF |
 | B2 | 和 B 相同，但夾緊改用 `SET Y1`：進 S40 後 Y1 仍是 ON，回到 S0 才由 `RST` 清除 |
 
-版本 A 有一個例外：後退到底時，X0 如果還按著，同一圈會從等待直接再進到前進。
+版本 A 有一個例外：後退到底時，X0 如果還按著，同一圈會從等待直接再進到前進。版本 B、B2 也一樣會再啟動，只是晚一、兩圈（從程式順序推出來的，沒有在模擬器上測）。要避免的話，啟動條件改用 X0 的上升緣。
 
 ## 檔案
 
@@ -39,4 +41,4 @@
 
 ## English
 
-One advance–clamp–retract sequence written two ways: a step number in D0 (A) and Delta's step ladder `STL` (B). In B the clamp output Y1 is driven by `OUT` and turns off when the step ends; in B2 it uses `SET`, so it stays on until it is reset in S0. **Status: all three versions run in the WPLSoft simulator on 2026-11-24; every step behaved as expected.** Known exception in A: if X0 is still held when the retract limit is reached, the sequence restarts within the same scan. Teaching example, not a real site.
+One advance–clamp–retract sequence written two ways: a step number in D0 (A) and Delta's step ladder `STL` (B). In B the clamp output Y1 is driven by `OUT` and turns off when the step ends; in B2 it uses `SET`, so it stays on until it is reset in S0. **Status: all three versions run in the WPLSoft simulator on 2026-11-24; every step behaved as expected.** Known exception in A: if X0 is still held when the retract limit is reached, the sequence restarts within the same scan. B and B2 restart too, a scan or two later (worked out from the program order, not tested in the simulator). Teaching example, not a real site.

@@ -18,6 +18,8 @@
 
 這裡的變數都是程式內部的變數，沒有對應到實際的輸入輸出點。
 
+`FB_Motor` 是最簡單的寫法，不能直接拿去控制馬達：`xStart` 一直是 TRUE 的時候，故障一排除馬達就會自己再啟動。實際使用時，啟動要用上升緣，故障後也要先復歸。
+
 ## 檔案
 
 - [FB_Motor.st](FB_Motor.st)：馬達功能塊，自保持加上故障就停
@@ -35,4 +37,4 @@
 
 ## English
 
-The ladder logic from earlier episodes rewritten in Structured Text for CODESYS V3: a seal-in, a 4–20 mA conversion, an on-delay timer, and one motor function block used for three motors through three instances. **Status: not yet compiled or run.** The expected behaviour in `kiem_tra.md` is reasoning, not a result. Teaching example, not a real site.
+The ladder logic from earlier episodes rewritten in Structured Text for CODESYS V3: a seal-in, a 4–20 mA conversion, an on-delay timer, and one motor function block used for three motors through three instances. **Status: not yet compiled or run.** The expected behaviour in `kiem_tra.md` is reasoning, not a result. `FB_Motor` is kept minimal: if `xStart` stays TRUE, the motor restarts by itself once the fault clears, so real use needs a rising-edge start and a reset step. Teaching example, not a real site.

@@ -17,6 +17,8 @@
 
 B 是要小心的地方：切到手動以後，就算 X11 關掉，Y10 還是 ON。輸出最好放在不會被跳過的共用區塊。
 
+A 段也有同樣的情況：X0 關掉以後，P2 不再執行，Y0 沒有人改寫，會一直是 ON。這是照掃描順序推出來的，模擬器上只測了 X0 ON，沒有測 X0 OFF。
+
 ## 檔案
 
 - 分開的三段：[p11_A_CALL.il](p11_A_CALL.il)、[p11_B_CJ.il](p11_B_CJ.il)、[p11_C_ANS.il](p11_C_ANS.il)
@@ -31,4 +33,4 @@ B 是要小心的地方：切到手動以後，就算 X11 關掉，Y10 還是 ON
 
 ## English
 
-Three small sets of rungs: a subroutine (`CALL`/`SRET`), a conditional jump (`CJ`) and a timed alarm (`ANS`/`ANRP`). The point to remember is `CJ`: an output inside the skipped block **keeps its last state**, so Y10 stays on even after X11 is released. **Status: run in the WPLSoft simulator on 2026-11-24 as one merged program; every step behaved as expected.** Teaching example, not a real site.
+Three small sets of rungs: a subroutine (`CALL`/`SRET`), a conditional jump (`CJ`) and a timed alarm (`ANS`/`ANRP`). The point to remember is `CJ`: an output inside the skipped block **keeps its last state**, so Y10 stays on even after X11 is released. By the same reasoning Y0 in the subroutine should stay on after X0 turns off; that step was not tested in the simulator. **Status: run in the WPLSoft simulator on 2026-11-24 as one merged program; every step behaved as expected.** Teaching example, not a real site.

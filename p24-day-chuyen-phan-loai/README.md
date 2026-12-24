@@ -2,7 +2,7 @@
 
 影片 Video：即將上架 · [English below](#english)
 
-> **狀態：只做過程式邏輯檢查，尚未在模擬器上執行。** 用自寫的 Python 工具檢查 46 個步驟，全部符合預期（2026-12-22，[檢查紀錄](kiem_tra.md)）。
+> **狀態：只做過程式邏輯檢查，尚未在模擬器上執行。** 用為這一集另外寫的 Python 小工具檢查 46 個步驟，全部符合預期（2026-12-22，[檢查紀錄](kiem_tra.md)）。2026-12-23 另外測了這 46 步沒有涵蓋的情況，找到幾個還沒修正的問題，寫在[已知的限制](#已知的限制)。程式輸入、編譯和邏輯檢查由 AI 助理操作。
 > 模擬／教學示意，非現場案例；尺寸和速度都是示意的數值。
 
 ## 程式做什麼
@@ -59,9 +59,16 @@ python kiem_logic_il.py p24_sorter01.il
 
 ## 已知的限制
 
+- 程式在箱子前緣碰到檢測門（X2 上升緣）時就決定去向。如果紅標貼在箱子中間，X4 這時可能還沒 ON，要剔除的箱子就會被分到 A 或 B 道；影片裡的 3D 模擬是在箱子中心判斷，所以看不到這個問題。實機要等箱子通過後再判斷，或調整色標感測器的位置。現有的 46 步檢查都先把 X4 打開，沒有測到這種情況。
 - C243 真的由 X0 計數、X1 不會清除，這兩件事都還沒驗證。
+- **復歸時推桿可能馬上伸出。** 緊急停止以後，輸送帶還會滑行一小段。如果箱子的目標在這段時間到了，按 M3 復歸的時候 Y1／Y2 就會 ON，不會等 M0 啟動。復歸本身不應該讓機器動作，這一點沒改好之前不能用在實機。
+- 脈波是從箱子**前緣**開始算的，所以推桿動作時，到推桿中心線的是前緣，箱子中心還差半個箱長。200 mm 的箱子差 100 mm（約 318 個脈波），推桿面寬 300 mm 還推得到；箱子更長就不一定。影片裡的 3D 模擬是從箱子中心算起。
+- X3 也要在 X2 上升緣那一圈就已經 ON。只要晚一圈，高箱就會被分到 A 道。
+- 緊急停止時正在推的箱子，復歸後不會再推；停止期間才進檢測門的箱子不會排進串列。這兩種箱子都會走到輸送帶尾端。
 - 緊急停止再復歸後，串列裡的目標會保留。如果停機時有人把箱子拿走，推桿還是會照原本的目標推一次。
-- 推桿如果一直碰不到極限開關，Y1／Y2 會一直 ON，程式沒有逾時警報。
+- 斷電再送電後，串列和計數會清除。已經過了檢測門的箱子不會被推，會走到尾端。
+- 兩個箱子貼在一起時，X2 只有一次上升緣，第二個箱子不會被記住。
+- 推桿如果一直碰不到極限開關，Y1／Y2 會一直 ON，程式沒有逾時警報。反過來，X5／X6 如果一直 ON，目標會照樣讀出，但推桿不會動作，也沒有警報。
 - M2 只是程式裡的停止。真正的緊急停止要在 PLC 外面另外做安全電路。
 
 參考：台達《DVP-ES2/EX2/SS2/SA2/SX2/SE&TP 操作手冊－程式篇》（2017/01/25），2-32～2-34 頁（高速計數器）、3-99 頁（SFWR）、3-100 頁（SFRD）。
@@ -70,4 +77,4 @@ python kiem_logic_il.py p24_sorter01.il
 
 Boxes enter a conveyor through a single sensor gate. Red-labelled boxes are rejected, boxes taller than 140 mm go to lane B, the rest to lane A. The two pushers are 1000 mm and 1800 mm downstream (3183 and 5730 encoder pulses), so the program stores a target pulse count for every box in one FIFO per lane (`SFWRP`/`SFRDP`) and fires the pusher when the front target is reached. Targets keep only the low 15 bits so the comparison still works after the count passes 32767.
 
-**Status: program logic check only, not yet run in a simulator.** A small Python interpreter (`kiem_logic_il.py`, comments and output in Vietnamese) reads the 94 instructions and passes 46 of 46 check steps. The program compiles in WPLSoft (239 steps, 0 errors), but the high-speed counter input has not been verified. After an emergency stop and reset the queued targets are kept, and there is no time-out alarm on the pushers. Teaching example with illustrative dimensions, not a real site.
+**Status: program logic check only, not yet run in a simulator.** A small Python interpreter written for this episode (`kiem_logic_il.py`, comments and output in Vietnamese) reads the 94 instructions and passes 46 of 46 check steps. The program compiles in WPLSoft (239 steps, 0 errors), but the high-speed counter input has not been verified. An AI assistant entered and compiled the program and ran the logic check. Extra tests on 2026-12-23, outside those 46 steps, found problems that are **not fixed yet**. If a box reaches its target while the belt coasts after an emergency stop, the pusher extends as soon as reset (M3) is pressed, before start (M0); do not use the program on a machine as it is. Targets are measured from the front edge of the box, so the pusher fires with the box centre still half a box length away (100 mm for a 200 mm box). A tall box goes to lane A if X3 turns on even one scan after X2. A box being pushed, or entering the gate, during an emergency stop runs to the end of the belt, and so do boxes already past the gate when power is lost. Two boxes that touch count as one. Queued targets are kept after a reset. There is no alarm if a pusher limit switch never turns on, or stays on. Teaching example with illustrative dimensions, not a real site.
